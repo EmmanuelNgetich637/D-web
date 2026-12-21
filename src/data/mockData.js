@@ -1,0 +1,61 @@
+
+export const transactions = [
+  {
+    id: "DM001",
+    name: "Ahmed Hassan",
+    type: "Transfert d'argent",
+    date: "20 décembre 2026",
+    time: "10:42",
+    amount: -5000,
+    status: "Terminé",
+    method: "Portefeuille",
+  },
+  {
+    id: "DM002",
+    name: "Fatima Ali",
+    type: "Argent reçu",
+    date: "20 décembre 2026",
+    time: "09:18",
+    amount: 12000,
+    status: "Terminé",
+    method: "Portefeuille",
+  },
+  {
+    id: "DM003",
+    name: "Djibouti Telecom",
+    type: "Achat de crédit téléphonique",
+    date: "19 décembre 2026",
+    time: "16:30",
+    amount: -2000,
+    status: "Terminé",
+    method: "Téléphonie",
+  },
+  {
+    id: "DM004",
+    name: "Facture d'électricité",
+    type: "Paiement de facture",
+    date: "19 décembre 2026",
+    time: "11:15",
+    amount: -8500,
+    status: "En attente",
+    method: "Facture",
+  },
+  {
+    id: "DM005",
+    name: "Mohamed Omar",
+    type: "Argent reçu",
+    date: "18 décembre 2026",
+    time: "14:20",
+    amount: 25000,
+    status: "Terminé",
+    method: "Portefeuille",
+  },
+];
+
+export const wallet = {
+  balance: 245800,
+  currency: "DJF",
+  accountNumber: "•••• •••• 4821",
+  income: 37000,
+  expenses: 15500,
+};

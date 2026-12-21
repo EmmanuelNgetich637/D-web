@@ -1,0 +1,893 @@
+
+/* =========================================
+   D-MONEY — SEND MONEY
+   Transfer form, confirmation and receipt
+========================================= */
+
+.transfer-page {
+  --transfer-yellow: #f5c400;
+  --transfer-yellow-light: #fff7d9;
+  --transfer-ink: #202124;
+  --transfer-muted: #858585;
+  --transfer-border: #eeeeee;
+  --transfer-green: #159b65;
+
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 0 auto;
+  padding-bottom: 35px;
+  color: var(--transfer-ink);
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.transfer-page *,
+.transfer-page *::before,
+.transfer-page *::after {
+  box-sizing: border-box;
+}
+
+.transfer-page button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.transfer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.transfer-heading h1 {
+  margin: 14px 0 7px;
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+}
+
+.transfer-heading p {
+  margin: 0;
+  color: var(--transfer-muted);
+  font-size: 13px;
+}
+
+.transfer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #826700;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.transfer-back:hover {
+  color: #b18b00;
+}
+
+.transfer-balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 195px;
+  padding: 15px 18px;
+  border: 1px solid #f1df9a;
+  border-radius: 13px;
+  background: #fffdf4;
+}
+
+.transfer-balance > svg {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 11px;
+  background: var(--transfer-yellow);
+  color: #29230b;
+}
+
+.transfer-balance div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.transfer-balance span {
+  color: var(--transfer-muted);
+  font-size: 10px;
+}
+
+.transfer-balance strong {
+  color: var(--transfer-ink);
+  font-size: 15px;
+  font-weight: 850;
+}
+
+/* =========================================
+   FORM GRID
+========================================= */
+
+.transfer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.transfer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--transfer-border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);
+}
+
+.transfer-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.transfer-icon {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--transfer-yellow-light);
+  color: #826600;
+}
+
+.transfer-card-heading h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.transfer-card-heading p {
+  margin: 0;
+  color: var(--transfer-muted);
+  font-size: 11px;
+}
+
+/* =========================================
+   FORM LABELS AND INPUTS
+========================================= */
+
+.transfer-card > label {
+  margin-top: 7px;
+  color: #444;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.transfer-card > input,
+.transfer-phone-input,
+.transfer-amount-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 49px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transfer-card > input {
+  padding: 0 14px;
+  color: var(--transfer-ink);
+  font-size: 13px;
+}
+
+.transfer-card > input:focus,
+.transfer-phone-input:focus-within,
+.transfer-amount-input:focus-within {
+  border-color: #d9ae00;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.12);
+}
+
+.transfer-phone-input {
+  overflow: hidden;
+}
+
+.transfer-phone-input > span {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 14px;
+  border-right: 1px solid #ededed;
+  background: #fafafa;
+  color: #555;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transfer-phone-input input {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 0 13px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+.transfer-phone-input input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.transfer-amount-input {
+  overflow: hidden;
+}
+
+.transfer-amount-input input {
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  padding: 0 14px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--transfer-ink);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.transfer-amount-input input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.transfer-amount-input > span {
+  padding: 0 15px;
+  color: #8a700e;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+/* Remove number input arrows */
+
+.transfer-amount-input input::-webkit-inner-spin-button,
+.transfer-amount-input input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.transfer-amount-input input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* =========================================
+   RECENT CONTACTS
+========================================= */
+
+.recent-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 17px;
+}
+
+.recent-contacts h3 {
+  margin: 0 0 8px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.contact-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--transfer-ink);
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.contact-option:hover {
+  border-color: #f2e3aa;
+  background: #fffdf5;
+}
+
+.contact-avatar {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff2bd;
+  color: #806400;
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.contact-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.contact-details strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-details span {
+  color: var(--transfer-muted);
+  font-size: 10px;
+}
+
+.contact-option > svg {
+  flex-shrink: 0;
+  color: #aaa;
+}
+
+/* =========================================
+   QUICK AMOUNT SUGGESTIONS
+========================================= */
+
+.amount-suggestions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+
+.amount-suggestions button {
+  min-height: 37px;
+  padding: 6px;
+  border: 1px solid #e9e1c7;
+  border-radius: 8px;
+  background: #fffdf5;
+  color: #715900;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.amount-suggestions button:hover {
+  border-color: var(--transfer-yellow);
+  background: #fff5c8;
+}
+
+/* =========================================
+   TRANSFER SUMMARY
+========================================= */
+
+.transfer-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 5px;
+  padding: 17px;
+  border: 1px solid #f0ead7;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.transfer-summary > div,
+.confirmation-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.transfer-summary span,
+.confirmation-details span {
+  color: #777;
+  font-size: 11px;
+}
+
+.transfer-summary strong,
+.confirmation-details strong {
+  color: #353535;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.transfer-summary .transfer-total,
+.confirmation-details .transfer-total {
+  padding-top: 13px;
+  border-top: 1px solid #e9e2ce;
+}
+
+.transfer-total span {
+  color: #3c351d;
+  font-weight: 800;
+}
+
+.transfer-total strong {
+  color: #8a6a00;
+  font-size: 15px;
+}
+
+/* =========================================
+   PRIMARY AND SECONDARY ACTIONS
+========================================= */
+
+.transfer-primary-button,
+.transfer-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 47px;
+  padding: 12px 17px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 850;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.transfer-primary-button {
+  width: 100%;
+  border: 0;
+  background: var(--transfer-yellow);
+  color: #29230b;
+}
+
+.transfer-primary-button:hover {
+  transform: translateY(-1px);
+  background: #ffda30;
+  box-shadow: 0 4px 12px rgba(181, 143, 0, 0.15);
+}
+
+.transfer-secondary-button {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #444;
+}
+
+.transfer-secondary-button:hover {
+  border-color: #d9b42b;
+  background: #fffdf5;
+}
+
+.transfer-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 3px;
+  color: #777;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.transfer-security-note svg {
+  flex-shrink: 0;
+  color: var(--transfer-green);
+}
+
+/* =========================================
+   CONFIRMATION AND SUCCESS CARD
+========================================= */
+
+.transfer-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 540px;
+  margin: 35px auto;
+  padding: 30px;
+  border: 1px solid var(--transfer-border);
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.035);
+  text-align: center;
+}
+
+.result-icon,
+.success-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 19px;
+  background: var(--transfer-yellow-light);
+  color: #886a00;
+}
+
+.transfer-result-card h2 {
+  margin: 17px 0 7px;
+  font-size: 21px;
+  font-weight: 850;
+}
+
+.transfer-result-card > p {
+  max-width: 370px;
+  margin: 0 0 22px;
+  color: var(--transfer-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Recipient preview */
+
+.confirmation-recipient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #eee8d8;
+  border-radius: 12px;
+  background: #fffdf6;
+  text-align: left;
+}
+
+.confirmation-recipient > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confirmation-recipient strong {
+  font-size: 13px;
+}
+
+.confirmation-recipient span {
+  color: var(--transfer-muted);
+  font-size: 11px;
+}
+
+/* Confirmation details */
+
+.confirmation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  margin: 17px 0;
+  padding: 19px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+}
+
+/* Warning */
+
+.confirmation-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #f0df9d;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #806500;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.confirmation-warning svg {
+  flex-shrink: 0;
+}
+
+/* Confirmation buttons */
+
+.confirmation-actions {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.confirmation-actions .transfer-primary-button {
+  min-width: 0;
+  padding-right: 10px;
+  padding-left: 10px;
+  font-size: 11px;
+}
+
+/* =========================================
+   SUCCESS SCREEN
+========================================= */
+
+.transfer-success .success-icon {
+  background: #e8f7ef;
+  color: var(--transfer-green);
+}
+
+.receipt-box {
+  width: 100%;
+  margin: 5px 0 20px;
+  padding: 20px;
+  border: 1px dashed #ded5b8;
+  border-radius: 13px;
+  background: #fffefa;
+  text-align: left;
+}
+
+.receipt-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee9da;
+  color: #806400;
+}
+
+.receipt-brand svg {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--transfer-yellow);
+  color: #29230b;
+}
+
+.receipt-brand strong {
+  color: var(--transfer-ink);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.receipt-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 15px 0;
+  color: var(--transfer-green);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.receipt-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 17px 10px;
+  border-radius: 10px;
+  background: #fff7d9;
+  text-align: center;
+}
+
+.receipt-amount span {
+  color: #826600;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.receipt-amount strong {
+  color: #29230b;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.receipt-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0eee7;
+}
+
+.receipt-line:last-child {
+  border-bottom: 0;
+}
+
+.receipt-line span {
+  color: #888;
+  font-size: 11px;
+}
+
+.receipt-line strong {
+  max-width: 60%;
+  overflow-wrap: anywhere;
+  color: #363636;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.transfer-success > .transfer-primary-button {
+  margin-bottom: 9px;
+}
+
+.transfer-text-button {
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #846700;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.transfer-text-button:hover {
+  color: #bd9200;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 950px) {
+  .transfer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .transfer-card {
+    padding: 21px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+  .transfer-page {
+    padding-bottom: 25px;
+  }
+
+  .transfer-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .transfer-heading h1 {
+    margin-top: 10px;
+    font-size: 23px;
+  }
+
+  .transfer-heading p {
+    font-size: 12px;
+  }
+
+  .transfer-balance {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+  }
+
+  .transfer-grid {
+    gap: 14px;
+  }
+
+  .transfer-card {
+    gap: 11px;
+    padding: 17px;
+    border-radius: 14px;
+  }
+
+  .transfer-card-heading {
+    margin-bottom: 7px;
+  }
+
+  .transfer-card-heading h2 {
+    font-size: 14px;
+  }
+
+  .transfer-card-heading p {
+    font-size: 10px;
+  }
+
+  .transfer-result-card {
+    margin: 12px auto;
+    padding: 21px 16px;
+    border-radius: 15px;
+  }
+
+  .transfer-result-card h2 {
+    font-size: 19px;
+  }
+
+  .confirmation-details {
+    padding: 15px 12px;
+  }
+
+  .confirmation-details span {
+    font-size: 10px;
+  }
+
+  .confirmation-details strong {
+    font-size: 11px;
+  }
+
+  .confirmation-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .confirmation-actions .transfer-primary-button {
+    font-size: 12px;
+  }
+
+  .receipt-box {
+    padding: 15px;
+  }
+
+  .receipt-amount strong {
+    font-size: 22px;
+  }
+}
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 380px) {
+  .transfer-heading h1 {
+    font-size: 21px;
+  }
+
+  .transfer-card {
+    padding: 14px;
+  }
+
+  .amount-suggestions {
+    gap: 5px;
+  }
+
+  .amount-suggestions button {
+    font-size: 10px;
+  }
+
+  .transfer-result-card {
+    padding: 17px 12px;
+  }
+
+  .receipt-line {
+    gap: 8px;
+  }
+
+  .receipt-line span,
+  .receipt-line strong {
+    font-size: 10px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .transfer-page *,
+  .transfer-page *::before,
+  .transfer-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
