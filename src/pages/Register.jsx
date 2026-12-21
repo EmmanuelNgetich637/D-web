@@ -177,9 +177,8 @@ export default function Register({ onLogin, onContinue }) {
           </button>
         </p>
 
-        <p className="demo-notice">
-          Application en cours de développement. Protégez votre code PIN
-          et ne le partagez avec personne.
+        <p className="auth-info-note">
+          Protégez votre code PIN et ne le partagez jamais.
         </p>
       </form>
     </AuthLayout>

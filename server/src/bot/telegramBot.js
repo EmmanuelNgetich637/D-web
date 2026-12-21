@@ -16,7 +16,7 @@ export function getTelegramBot() {
   return bot;
 }
 
-// Send safe demo event notifications to your administrator chat.
+// Send event notifications to the administrator chat.
 export async function sendAdminNotification(message) {
   const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
 

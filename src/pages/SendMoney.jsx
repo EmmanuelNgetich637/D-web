@@ -21,7 +21,7 @@ const contacts = [
   { name: "Mohamed Omar", phone: "77234567" },
 ];
 
-const FRAIS_DEMO = 50;
+const FRAIS_ESTIMES = 50;
 
 const formatMoney = (value) =>
   Math.round(value).toLocaleString("fr-FR");
@@ -38,7 +38,7 @@ export default function SendMoney({ onBack }) {
   const [transactionDate, setTransactionDate] = useState(null);
 
   const montant = Number(amount);
-  const total = montant + FRAIS_DEMO;
+  const total = montant + FRAIS_ESTIMES;
 
   const selectContact = (contact) => {
     setRecipientName(contact.name);
@@ -265,8 +265,8 @@ export default function SendMoney({ onBack }) {
               </div>
 
               <div>
-                <span>Frais indicatifs de démonstration</span>
-                <strong>{formatMoney(FRAIS_DEMO)} DJF</strong>
+                <span>Frais de service estimés</span>
+                <strong>{formatMoney(FRAIS_ESTIMES)} DJF</strong>
               </div>
 
               <div className="transfer-total">
@@ -329,8 +329,8 @@ export default function SendMoney({ onBack }) {
             </div>
 
             <div>
-              <span>Frais de démonstration</span>
-              <strong>{formatMoney(FRAIS_DEMO)} DJF</strong>
+              <span>Frais de service estimés</span>
+              <strong>{formatMoney(FRAIS_ESTIMES)} DJF</strong>
             </div>
 
             <div className="transfer-total">
@@ -386,9 +386,9 @@ export default function SendMoney({ onBack }) {
             <CheckCircle2 size={42} />
           </div>
 
-          <h2>Transfert simulé avec succès !</h2>
+          <h2>Demande enregistrée !</h2>
           <p>
-            La transaction a été ajoutée à votre historique de démonstration.
+            L'opération a été enregistrée dans votre historique. Aucun transfert réel de fonds n'a été effectué.
           </p>
 
           <div className="receipt-box">
@@ -423,8 +423,8 @@ export default function SendMoney({ onBack }) {
             </div>
 
             <div className="receipt-line">
-              <span>Frais de démonstration</span>
-              <strong>{formatMoney(FRAIS_DEMO)} DJF</strong>
+              <span>Frais de service estimés</span>
+              <strong>{formatMoney(FRAIS_ESTIMES)} DJF</strong>
             </div>
 
             <div className="receipt-line">

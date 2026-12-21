@@ -15,7 +15,7 @@ export default function ForgotPIN({ onBack }) {
           <span>Sécurité du compte</span>
         </div>
 
-        <div className="demo-notice">
+        <div className="auth-info-note">
           <ShieldCheck size={18} />
           <span>
             Le service de réinitialisation du code PIN est

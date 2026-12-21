@@ -462,7 +462,7 @@
   transform: translateY(-1px);
 }
 
-.receive-demo-note {
+.receive-info-note {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -472,7 +472,7 @@
   line-height: 1.5;
 }
 
-.receive-demo-note svg {
+.receive-info-note svg {
   flex-shrink: 0;
   color: var(--receive-green);
 }
@@ -798,7 +798,7 @@
     width: 100%;
   }
 
-  .receive-demo-note {
+  .receive-info-note {
     line-height: 1.6;
   }
 

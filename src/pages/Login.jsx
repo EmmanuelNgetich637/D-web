@@ -137,7 +137,7 @@ export default function Login({
           </button>
         </p>
 
-        <p className="demo-notice">
+        <p className="auth-info-note">
           Utilisez le numéro et le code PIN associés à votre compte D-MONEY.
         </p>
       </form>

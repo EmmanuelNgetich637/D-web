@@ -240,7 +240,7 @@ export default function VerifyOTP({
             )}
 
             {checkingLink && (
-              <p className="demo-notice">
+              <p className="auth-info-note">
                 En attente de la connexion à votre compte Telegram...
               </p>
             )}
@@ -248,7 +248,7 @@ export default function VerifyOTP({
         )}
 
         {linked && (
-          <div className="demo-notice">
+          <div className="auth-info-note">
             <ShieldCheck size={16} />
             <span>
               Telegram connecté. Vérifiez vos messages pour
@@ -338,7 +338,7 @@ export default function VerifyOTP({
           </button>
         </p>
 
-        <p className="demo-notice">
+        <p className="auth-info-note">
           Ne partagez jamais votre code de vérification ou votre
           code PIN avec une autre personne.
         </p>

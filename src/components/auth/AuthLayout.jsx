@@ -31,13 +31,13 @@ export default function AuthLayout({ children, title, subtitle }) {
 
           <div className="auth-security-note">
             <ShieldCheck size={15} />
-            <span>Interface de démonstration uniquement</span>
+            <span>Protégez votre code PIN et ne le partagez jamais.</span>
           </div>
         </div>
       </main>
 
       <footer className="auth-brand-footer">
-        D-MONEY · Version éducative de démonstration
+        D-MONEY
       </footer>
     </div>
   );

@@ -44,7 +44,7 @@ export default function ReceiveMoney() {
 
   const accountNumber = wallet.accountNumber;
 
-  // QR payload for the D-Money demo wallet
+  // QR payload for the D-Money wallet
   const qrValue = JSON.stringify({
     provider: "D-MONEY",
     accountNumber,
@@ -460,9 +460,9 @@ export default function ReceiveMoney() {
             Créer une demande de paiement
           </button>
 
-          <p className="receive-demo-note">
+          <p className="receive-info-note">
             <ShieldCheck size={15} />
-            Mode démo : aucune notification réelle n'est envoyée.
+            La création d'une demande n'entraîne pas de notification automatique.
           </p>
 
         </form>
@@ -590,15 +590,14 @@ export default function ReceiveMoney() {
 
       </section>
 
-      {/* Demo Notice */}
+      {/* Payment information */}
       <div className="receive-security-note">
         <ShieldCheck size={20} />
 
         <div>
           <strong>Paiements sécurisés</strong>
           <p>
-            Cette fonctionnalité fonctionne en mode démonstration.
-            Les demandes ne déclenchent aucun transfert réel.
+            Les demandes enregistrées ne déclenchent aucun transfert réel de fonds.
           </p>
         </div>
       </div>
