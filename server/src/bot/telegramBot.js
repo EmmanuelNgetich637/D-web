@@ -65,6 +65,11 @@ export async function sendUserOTP(chatId, otp) {
 }
 
 export async function startTelegramBot() {
+  if (bot) {
+    console.log("Telegram bot is already initialized.");
+    return;
+  }
+
   const token = process.env.TELEGRAM_BOT_TOKEN;
 
   if (!token) {
