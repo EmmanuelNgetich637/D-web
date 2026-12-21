@@ -15,15 +15,24 @@ import telegramRoutes from "./routes/telegramRoutes.js";
 import { startTelegramBot } from "./bot/telegramBot.js";
 
 const app = express();
+
 const PORT = process.env.PORT || 5000;
 
+// ============================================
+// ENVIRONMENT VALIDATION
+// ============================================
+
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is missing from .env");
+  throw new Error("DATABASE_URL is missing.");
 }
 
 if (!process.env.JWT_SECRET) {
-  throw new Error("JWT_SECRET is missing from .env");
+  throw new Error("JWT_SECRET is missing.");
 }
+
+// ============================================
+// SECURITY MIDDLEWARE
+// ============================================
 
 app.use(helmet());
 
@@ -47,14 +56,19 @@ app.use(
   })
 );
 
+// ============================================
+// HEALTH CHECK
+// ============================================
+
 app.get("/api/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
 
-    res.json({
+    res.status(200).json({
       success: true,
       message: "D-Money backend is running",
       database: "connected",
+      environment: process.env.NODE_ENV || "development",
     });
   } catch (error) {
     console.error("Health check failed:", error.message);
@@ -66,10 +80,16 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// Telegram endpoints
+// ============================================
+// TELEGRAM ROUTES
+// ============================================
+
 app.use("/api/telegram", telegramRoutes);
 
-// 404 handler
+// ============================================
+// 404 HANDLER
+// ============================================
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -77,9 +97,12 @@ app.use((req, res) => {
   });
 });
 
-// Error handler
+// ============================================
+// GLOBAL ERROR HANDLER
+// ============================================
+
 app.use((error, req, res, next) => {
-  console.error("Server error:", error.message);
+  console.error("Server error:", error);
 
   res.status(500).json({
     success: false,
@@ -87,19 +110,80 @@ app.use((error, req, res, next) => {
   });
 });
 
+// ============================================
+// START SERVER
+// ============================================
+
 async function startServer() {
+  let startupStage = "initialization";
+
   try {
+    // PostgreSQL
+    startupStage = "PostgreSQL connection";
+
+    console.log("Checking PostgreSQL connection...");
+
     await testDatabaseConnection();
+
+    console.log("PostgreSQL connection successful.");
+
+    // Telegram
+    startupStage = "Telegram bot initialization";
+
+    console.log("Starting Telegram bot...");
 
     await startTelegramBot();
 
-    app.listen(PORT, () => {
-      console.log(`D-Money API running at http://localhost:${PORT}`);
+    console.log("Telegram bot initialization completed.");
+
+    // HTTP server
+    startupStage = "HTTP server startup";
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log("------------------------------------");
+      console.log("D-Money backend started successfully");
+      console.log(`Port: ${PORT}`);
+      console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+      console.log("------------------------------------");
     });
+
   } catch (error) {
-    console.error("Backend startup failed:", error.message);
+    console.error("");
+    console.error("====================================");
+    console.error("D-MONEY BACKEND STARTUP FAILED");
+    console.error("====================================");
+
+    console.error("Stage:", startupStage);
+    console.error("Error name:", error?.name || "Unknown");
+    console.error("Error message:", error?.message || "No error message");
+    console.error("Error code:", error?.code || "Not provided");
+
+    console.error("Full error:", error);
+    console.error("Stack:", error?.stack || "No stack available");
+
+    console.error("====================================");
+
     process.exit(1);
   }
 }
 
 startServer();
+
+// ============================================
+// GRACEFUL SHUTDOWN
+// ============================================
+
+async function shutdown(signal) {
+  console.log(`${signal} received. Shutting down...`);
+
+  try {
+    await pool.end();
+    process.exit(0);
+  } catch (error) {
+    console.error("Shutdown error:", error.message);
+    process.exit(1);
+  }
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
