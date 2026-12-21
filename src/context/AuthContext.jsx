@@ -8,7 +8,6 @@ import {
 import { apiRequest } from "../lib/api";
 
 const AuthContext = createContext(null);
-
 const TOKEN_KEY = "dmoney_auth_token";
 
 function getStoredToken() {
@@ -98,6 +97,32 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ phone, pin }),
     });
 
+    if (response.requiresVerification) {
+      return response;
+    }
+
+    establishSession(response, remember);
+
+    return response;
+  };
+
+  const verifyTestOTP = async (
+    challengeToken,
+    phone,
+    pin,
+    otp,
+    remember = false
+  ) => {
+    const response = await apiRequest("/api/auth/test/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({
+        challengeToken,
+        phone,
+        pin,
+        otp,
+      }),
+    });
+
     establishSession(response, remember);
 
     return response.user;
@@ -118,6 +143,7 @@ export function AuthProvider({ children }) {
         token,
         loading,
         login,
+        verifyTestOTP,
         logout,
         establishSession,
       }}

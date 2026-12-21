@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -12,13 +11,13 @@ import {
   wallet,
 } from "../data/mockData";
 
+import { useAuth } from "./AuthContext";
+
 const TransactionContext = createContext(null);
 
-// Local storage keys
 const TRANSACTIONS_KEY = "dmoney_transactions_v1";
 const BALANCE_KEY = "dmoney_balance_v1";
 
-// Safely read saved data
 const readStorage = (key, fallback) => {
   try {
     const saved = localStorage.getItem(key);
@@ -31,7 +30,6 @@ const readStorage = (key, fallback) => {
   }
 };
 
-// Normalize French and English labels
 const normalizeText = (value = "") =>
   value
     .toString()
@@ -40,7 +38,6 @@ const normalizeText = (value = "") =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-// Transaction types
 const incomingTypes = [
   "reception d'argent",
   "depot",
@@ -55,7 +52,6 @@ const outgoingTypes = [
   "expense",
 ];
 
-// Successful transaction statuses
 const completedStatuses = [
   "termine",
   "completed",
@@ -65,35 +61,67 @@ const completedStatuses = [
 ];
 
 export function TransactionProvider({ children }) {
-  // Restore transactions from localStorage
-  const [transactions, setTransactions] = useState(() => {
-    const saved = readStorage(
-      TRANSACTIONS_KEY,
-      initialTransactions
-    );
+  const { user } = useAuth();
 
-    return Array.isArray(saved)
-      ? saved
-      : initialTransactions;
-  });
+  // Each authenticated account gets its own local storage namespace.
+  const accountKey = user?.id
+    ? encodeURIComponent(String(user.id))
+    : "guest";
 
-  // Restore wallet balance from localStorage
-  const [balance, setBalance] = useState(() => {
-    const saved = readStorage(
-      BALANCE_KEY,
-      wallet.balance
-    );
+  const transactionsStorageKey =
+    `${TRANSACTIONS_KEY}:${accountKey}`;
 
-    return Number.isFinite(Number(saved))
-      ? Number(saved)
-      : wallet.balance;
-  });
+  const balanceStorageKey =
+    `${BALANCE_KEY}:${accountKey}`;
 
-  // Persist transactions whenever they change
+  const [transactions, setTransactions] = useState(initialTransactions);
+  const [balance, setBalance] = useState(wallet.balance);
+  const [loadedAccountKey, setLoadedAccountKey] = useState(null);
+
+  // Load the selected account's wallet whenever the account changes.
   useEffect(() => {
+    const fallbackTransactions =
+      accountKey === "guest" ? initialTransactions : [];
+
+    const fallbackBalance =
+      accountKey === "guest" ? wallet.balance : 0;
+
+    const savedTransactions = readStorage(
+      transactionsStorageKey,
+      fallbackTransactions
+    );
+
+    const savedBalance = readStorage(
+      balanceStorageKey,
+      fallbackBalance
+    );
+
+    setTransactions(
+      Array.isArray(savedTransactions)
+        ? savedTransactions
+        : fallbackTransactions
+    );
+
+    setBalance(
+      Number.isFinite(Number(savedBalance))
+        ? Number(savedBalance)
+        : fallbackBalance
+    );
+
+    setLoadedAccountKey(accountKey);
+  }, [
+    accountKey,
+    transactionsStorageKey,
+    balanceStorageKey,
+  ]);
+
+  // Do not save old account data under a newly selected account.
+  useEffect(() => {
+    if (loadedAccountKey !== accountKey) return;
+
     try {
       localStorage.setItem(
-        TRANSACTIONS_KEY,
+        transactionsStorageKey,
         JSON.stringify(transactions)
       );
     } catch (error) {
@@ -102,13 +130,19 @@ export function TransactionProvider({ children }) {
         error
       );
     }
-  }, [transactions]);
+  }, [
+    accountKey,
+    loadedAccountKey,
+    transactionsStorageKey,
+    transactions,
+  ]);
 
-  // Persist balance whenever it changes
   useEffect(() => {
+    if (loadedAccountKey !== accountKey) return;
+
     try {
       localStorage.setItem(
-        BALANCE_KEY,
+        balanceStorageKey,
         JSON.stringify(balance)
       );
     } catch (error) {
@@ -117,9 +151,13 @@ export function TransactionProvider({ children }) {
         error
       );
     }
-  }, [balance]);
+  }, [
+    accountKey,
+    loadedAccountKey,
+    balanceStorageKey,
+    balance,
+  ]);
 
-  // Add a transaction
   const addTransaction = useCallback((transaction) => {
     const newTransaction = {
       ...transaction,
@@ -139,13 +177,11 @@ export function TransactionProvider({ children }) {
     const status = normalizeText(newTransaction.status);
     const amount = newTransaction.amount;
 
-    // Save the transaction
     setTransactions((previous) => [
       newTransaction,
       ...previous,
     ]);
 
-    // Only completed transactions affect the wallet
     if (
       !completedStatuses.includes(status) ||
       !Number.isFinite(amount) ||
@@ -154,12 +190,10 @@ export function TransactionProvider({ children }) {
       return newTransaction;
     }
 
-    // Incoming money increases the balance
     if (incomingTypes.includes(type)) {
       setBalance((previous) => previous + amount);
     }
 
-    // Outgoing money decreases the balance
     if (outgoingTypes.includes(type)) {
       setBalance((previous) => previous - amount);
     }
@@ -167,11 +201,22 @@ export function TransactionProvider({ children }) {
     return newTransaction;
   }, []);
 
+  // Avoid briefly displaying the previous account's data during a switch.
+  const accountIsLoaded = loadedAccountKey === accountKey;
+
   return (
     <TransactionContext.Provider
       value={{
-        transactions,
-        balance,
+        transactions: accountIsLoaded
+          ? transactions
+          : accountKey === "guest"
+            ? initialTransactions
+            : [],
+        balance: accountIsLoaded
+          ? balance
+          : accountKey === "guest"
+            ? wallet.balance
+            : 0,
         addTransaction,
       }}
     >

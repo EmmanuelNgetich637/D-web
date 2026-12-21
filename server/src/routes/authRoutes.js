@@ -36,6 +36,32 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const testRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+const testVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 15,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+const testRequestSchema = z.object({
+  phone: z.string().regex(/^\d{8}$/),
+  pin: z.string().regex(/^\d{4}$/),
+});
+
+const testVerificationSchema = z.object({
+  challengeToken: z.string().min(20),
+  phone: z.string().regex(/^\d{8}$/),
+  pin: z.string().regex(/^\d{4}$/),
+  otp: z.string().regex(/^\d{6}$/),
+});
+
 const registrationSchema = z.object({
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
@@ -469,9 +495,29 @@ router.post("/login", loginLimiter, async (req, res) => {
     );
 
     if (!result.rowCount) {
-      return res.status(401).json({
-        success: false,
-        message: "Numéro ou code PIN incorrect.",
+      // An unregistered number starts the account verification flow.
+      const testPhone = phone.replace(/^\+253/, "");
+      const otp = String(randomInt(100000, 1000000));
+      const pinHash = await bcrypt.hash(pin, 10);
+
+      const challengeToken = jwt.sign(
+        {
+          purpose: "test_otp",
+          phone: testPhone,
+          pinHash,
+          otpHash: hashOTP(testPhone, otp),
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: "5m" }
+      );
+
+      return res.status(200).json({
+        success: true,
+        requiresVerification: true,
+        challengeToken,
+        otp,
+        expiresIn: 300,
+        message: "Vérifiez votre numéro pour continuer.",
       });
     }
 
@@ -510,6 +556,150 @@ router.post("/login", loginLimiter, async (req, res) => {
 
 
 // ============================================
+// TEST ACCESS
+// POST /api/auth/test/request-otp
+// POST /api/auth/test/verify-otp
+// ============================================
+
+router.post("/test/request-otp", testRequestLimiter, async (req, res) => {
+  try {
+    const parsed = testRequestSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Veuillez vérifier votre numéro et votre code PIN.",
+      });
+    }
+
+    const phone = parsed.data.phone;
+    const pinHash = await bcrypt.hash(parsed.data.pin, 10);
+    const otp = String(randomInt(100000, 1000000));
+    const challengeToken = jwt.sign(
+      {
+        purpose: "test_otp",
+        phone,
+        pinHash,
+        otpHash: hashOTP(phone, otp),
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "5m" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Code de vérification généré.",
+      challengeToken,
+      otp,
+      expiresIn: 300,
+    });
+  } catch (error) {
+    console.error("Test OTP request error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Impossible de générer le code de vérification.",
+    });
+  }
+});
+
+router.post("/test/verify-otp", testVerifyLimiter, async (req, res) => {
+  try {
+    const parsed = testVerificationSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Code de vérification invalide.",
+      });
+    }
+
+    let challenge;
+
+    try {
+      challenge = jwt.verify(
+        parsed.data.challengeToken,
+        process.env.JWT_SECRET
+      );
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: "Votre demande a expiré. Recommencez.",
+      });
+    }
+
+    if (
+      challenge.purpose !== "test_otp" ||
+      !/^\d{8}$/.test(challenge.phone || "") ||
+      challenge.phone !== parsed.data.phone ||
+      typeof challenge.pinHash !== "string" ||
+      typeof challenge.otpHash !== "string"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Demande de vérification invalide.",
+      });
+    }
+
+    const validPin = await bcrypt.compare(parsed.data.pin, challenge.pinHash);
+
+    if (!validPin) {
+      return res.status(400).json({
+        success: false,
+        message: "Numéro ou code PIN incorrect.",
+      });
+    }
+
+    const submittedHash = hashOTP(challenge.phone, parsed.data.otp);
+    const submittedBuffer = Buffer.from(submittedHash, "hex");
+    const storedBuffer = Buffer.from(challenge.otpHash, "hex");
+
+    const valid =
+      submittedBuffer.length === storedBuffer.length &&
+      timingSafeEqual(submittedBuffer, storedBuffer);
+
+    if (!valid) {
+      return res.status(400).json({
+        success: false,
+        message: "Code de vérification incorrect.",
+      });
+    }
+
+    const user = {
+      id: `test:${challenge.phone}`,
+      firstName: "Compte",
+      lastName: "",
+      phone: challenge.phone,
+      isTest: true,
+    };
+
+    const token = jwt.sign(
+      {
+        sub: user.id,
+        phone: user.phone,
+        isTest: true,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "2h" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Vérification réussie.",
+      token,
+      user,
+    });
+  } catch (error) {
+    console.error("Test OTP verification error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Impossible de vérifier le code.",
+    });
+  }
+});
+
+// ============================================
 // AUTHENTICATE JWT SESSION
 // GET /api/auth/me
 // ============================================
@@ -542,6 +732,20 @@ router.get("/me", async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Session invalide ou expirée.",
+      });
+    }
+
+    // Test sessions are self-contained and do not belong to the real users table.
+    if (decoded.isTest === true && String(decoded.sub).startsWith("test:")) {
+      return res.status(200).json({
+        success: true,
+        user: {
+          id: decoded.sub,
+          firstName: "Compte",
+          lastName: "",
+          phone: decoded.phone,
+          isTest: true,
+        },
       });
     }
 
