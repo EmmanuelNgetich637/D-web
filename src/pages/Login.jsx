@@ -1,6 +1,8 @@
 
 import { useState } from "react";
+
 import { ArrowRight, Phone } from "lucide-react";
+
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
 import { useAuth } from "../context/AuthContext";
@@ -16,13 +18,16 @@ export default function Login({
   const [pin, setPin] = useState("");
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     if (!/^\d{8}$/.test(phone)) {
-      setError("Veuillez saisir un numéro de téléphone valide de 8 chiffres.");
+      setError(
+        "Veuillez saisir un numéro de téléphone valide de 8 chiffres."
+      );
       return;
     }
 
@@ -31,9 +36,20 @@ export default function Login({
       return;
     }
 
-    // Démonstration uniquement : tout code PIN de 4 chiffres est accepté.
-    login(`+253 ${phone}`);
-    onSuccess();
+    setSubmitting(true);
+
+    try {
+      await login(`+253${phone}`, pin, remember);
+
+      onSuccess();
+    } catch (err) {
+      setError(
+        err.message ||
+          "Connexion impossible. Vérifiez vos identifiants et réessayez."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -57,9 +73,12 @@ export default function Login({
               placeholder="Votre numéro de téléphone"
               value={phone}
               maxLength={8}
-              onChange={(e) =>
-                setPhone(e.target.value.replace(/\D/g, ""))
-              }
+              onChange={(e) => {
+                setPhone(
+                  e.target.value.replace(/\D/g, "").slice(0, 8)
+                );
+                setError("");
+              }}
               required
             />
 
@@ -73,9 +92,12 @@ export default function Login({
           placeholder="Saisissez votre code PIN à 4 chiffres"
           value={pin}
           maxLength={4}
-          onChange={(e) =>
-            setPin(e.target.value.replace(/\D/g, ""))
-          }
+          onChange={(e) => {
+            setPin(
+              e.target.value.replace(/\D/g, "").slice(0, 4)
+            );
+            setError("");
+          }}
         />
 
         <div className="auth-options">
@@ -99,8 +121,13 @@ export default function Login({
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="auth-submit">
-          Se connecter <ArrowRight size={18} />
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={submitting}
+        >
+          {submitting ? "Connexion..." : "Se connecter"}
+          {!submitting && <ArrowRight size={18} />}
         </button>
 
         <p className="auth-switch">
@@ -111,7 +138,7 @@ export default function Login({
         </p>
 
         <p className="demo-notice">
-          Démo : utilisez un numéro de 8 chiffres et un code PIN de 4 chiffres.
+          Utilisez le numéro et le code PIN associés à votre compte D-MONEY.
         </p>
       </form>
     </AuthLayout>

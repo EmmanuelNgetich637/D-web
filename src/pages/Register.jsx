@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { ArrowRight, UserRound, ShieldCheck } from "lucide-react";
+
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
 
@@ -14,24 +15,31 @@ export default function Register({ onLogin, onContinue }) {
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const updateField = (field, value) => {
     setForm((prev) => ({
       ...prev,
       [field]: value,
     }));
+
+    setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
 
-    if (!form.firstName.trim() || !form.lastName.trim()) {
-      setError("Veuillez saisir votre nom et votre prénom.");
+    const firstName = form.firstName.trim();
+    const lastName = form.lastName.trim();
+    const phone = form.phone.trim();
+
+    if (!firstName || !lastName) {
+      setError("Veuillez saisir votre prénom et votre nom.");
       return;
     }
 
-    if (!/^\d{8}$/.test(form.phone)) {
+    if (!/^\d{8}$/.test(phone)) {
       setError("Veuillez saisir un numéro de téléphone valide de 8 chiffres.");
       return;
     }
@@ -46,10 +54,19 @@ export default function Register({ onLogin, onContinue }) {
       return;
     }
 
-    onContinue({
-      ...form,
-      phone: `+253 ${form.phone}`,
-    });
+    setSubmitting(true);
+
+    try {
+      onContinue({
+        firstName,
+        lastName,
+        phone: `+253${phone}`,
+        pin: form.pin,
+      });
+    } catch {
+      setError("Impossible de continuer. Veuillez réessayer.");
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -101,7 +118,7 @@ export default function Register({ onLogin, onContinue }) {
               onChange={(e) =>
                 updateField(
                   "phone",
-                  e.target.value.replace(/\D/g, "")
+                  e.target.value.replace(/\D/g, "").slice(0, 8)
                 )
               }
               required
@@ -111,7 +128,7 @@ export default function Register({ onLogin, onContinue }) {
 
         <div className="register-section-label register-security-label">
           <ShieldCheck size={16} />
-          <span>Code de sécurité de démonstration</span>
+          <span>Sécurité du compte</span>
         </div>
 
         <AuthInput
@@ -121,7 +138,10 @@ export default function Register({ onLogin, onContinue }) {
           value={form.pin}
           maxLength={4}
           onChange={(e) =>
-            updateField("pin", e.target.value.replace(/\D/g, ""))
+            updateField(
+              "pin",
+              e.target.value.replace(/\D/g, "").slice(0, 4)
+            )
           }
         />
 
@@ -132,14 +152,22 @@ export default function Register({ onLogin, onContinue }) {
           value={form.confirmPin}
           maxLength={4}
           onChange={(e) =>
-            updateField("confirmPin", e.target.value.replace(/\D/g, ""))
+            updateField(
+              "confirmPin",
+              e.target.value.replace(/\D/g, "").slice(0, 4)
+            )
           }
         />
 
         {error && <p className="auth-error">{error}</p>}
 
-        <button type="submit" className="auth-submit">
-          Continuer <ArrowRight size={18} />
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={submitting}
+        >
+          {submitting ? "Veuillez patienter..." : "Continuer"}
+          {!submitting && <ArrowRight size={18} />}
         </button>
 
         <p className="auth-switch">
@@ -150,8 +178,8 @@ export default function Register({ onLogin, onContinue }) {
         </p>
 
         <p className="demo-notice">
-          Démonstration uniquement. N'utilisez pas un véritable code PIN
-          ou des informations confidentielles.
+          Application en cours de développement. Protégez votre code PIN
+          et ne le partagez avec personne.
         </p>
       </form>
     </AuthLayout>

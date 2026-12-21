@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import { randomBytes, createHash } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
@@ -14,7 +13,28 @@ const linkLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const phoneSchema = z.string().trim().min(6).max(30);
+const statusLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+const phoneSchema = z.string().trim().min(8).max(30);
+
+function normalizePhone(phone) {
+  const digits = phone.replace(/\D/g, "");
+
+  if (/^253\d{8}$/.test(digits)) {
+    return `+${digits}`;
+  }
+
+  if (/^\d{8}$/.test(digits)) {
+    return `+253${digits}`;
+  }
+
+  return null;
+}
 
 function hashToken(token) {
   return createHash("sha256").update(token).digest("hex");
@@ -28,7 +48,16 @@ router.post("/link", linkLimiter, async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: "Please provide a valid phone number.",
+        message: "Veuillez saisir un numéro de téléphone valide.",
+      });
+    }
+
+    const phone = normalizePhone(parsed.data);
+
+    if (!phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Veuillez saisir un numéro Djiboutien valide.",
       });
     }
 
@@ -37,11 +66,10 @@ router.post("/link", linkLimiter, async (req, res) => {
     if (!username) {
       return res.status(503).json({
         success: false,
-        message: "Telegram bot username is not configured.",
+        message: "Le bot Telegram n'est pas configuré.",
       });
     }
 
-    const phone = parsed.data;
     const token = randomBytes(32).toString("hex");
     const tokenHash = hashToken(token);
 
@@ -51,15 +79,18 @@ router.post("/link", linkLimiter, async (req, res) => {
     );
 
     await pool.query(
-      `INSERT INTO telegram_link_tokens
-       (phone, token_hash, expires_at)
-       VALUES ($1, $2, NOW() + INTERVAL '10 minutes')`,
+      `INSERT INTO telegram_link_tokens (
+        phone,
+        token_hash,
+        expires_at
+      )
+      VALUES ($1, $2, NOW() + INTERVAL '10 minutes')`,
       [phone, tokenHash]
     );
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "Telegram linking link created.",
+      message: "Lien Telegram créé. Ouvrez-le pour connecter votre compte.",
       link: `https://t.me/${username}?start=${token}`,
       token,
       expiresIn: 600,
@@ -67,22 +98,22 @@ router.post("/link", linkLimiter, async (req, res) => {
   } catch (error) {
     console.error("Telegram link error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Unable to create Telegram link.",
+      message: "Impossible de créer le lien Telegram.",
     });
   }
 });
 
 // POST /api/telegram/link/status
-router.post("/link/status", async (req, res) => {
+router.post("/link/status", statusLimiter, async (req, res) => {
   try {
     const parsed = z.string().min(32).max(128).safeParse(req.body?.token);
 
     if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        message: "Invalid link token.",
+        message: "Jeton de connexion invalide.",
       });
     }
 
@@ -96,23 +127,24 @@ router.post("/link/status", async (req, res) => {
     if (!result.rowCount) {
       return res.status(404).json({
         success: false,
-        message: "Link not found.",
+        message: "Lien introuvable ou expiré.",
       });
     }
 
     const record = result.rows[0];
+    const expired = new Date(record.expires_at) <= new Date();
 
-    res.json({
+    return res.status(200).json({
       success: true,
       linked: Boolean(record.linked_at),
-      expired: new Date(record.expires_at) < new Date(),
+      expired,
     });
   } catch (error) {
     console.error("Telegram status error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Unable to check Telegram status.",
+      message: "Impossible de vérifier la connexion Telegram.",
     });
   }
 });

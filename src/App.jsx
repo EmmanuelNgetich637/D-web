@@ -16,7 +16,7 @@ import Header from "./components/layout/Header";
 import { useAuth } from "./context/AuthContext";
 
 export default function App() {
-  const { user, login, logout } = useAuth();
+  const { user, loading, logout, establishSession } = useAuth();
 
   const [activePage, setActivePage] = useState("Tableau de bord");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -25,19 +25,28 @@ export default function App() {
 
   const isDashboard = activePage === "Tableau de bord";
 
-  // FINISH REGISTRATION
-  const finishRegistration = () => {
-    if (!registration) return;
+  // COMPLETE REGISTRATION AFTER TELEGRAM OTP VERIFICATION
+  const finishRegistration = (response) => {
+    try {
+      establishSession(response);
 
-    login(
-      registration.phone,
-      `${registration.firstName} ${registration.lastName}`
-    );
-
-    setRegistration(null);
-    setActivePage("Tableau de bord");
-    setSidebarOpen(false);
+      setRegistration(null);
+      setActivePage("Tableau de bord");
+      setSidebarOpen(false);
+      setAuthPage("Login");
+    } catch (error) {
+      console.error("Registration session error:", error);
+    }
   };
+
+  // WAIT FOR SAVED SESSION RESTORATION
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        <p>Chargement de votre espace D-MONEY...</p>
+      </div>
+    );
+  }
 
   // AUTHENTICATION
   if (!user) {
@@ -54,9 +63,14 @@ export default function App() {
     }
 
     if (authPage === "VerifyOTP") {
+      if (!registration) {
+        setAuthPage("Register");
+        return null;
+      }
+
       return (
         <VerifyOTP
-          phone={registration?.phone || ""}
+          registration={registration}
           onBack={() => setAuthPage("Register")}
           onVerified={finishRegistration}
         />
@@ -148,7 +162,11 @@ export default function App() {
 
   // MAIN APPLICATION
   return (
-    <div className={`app-layout ${isDashboard ? "dashboard-layout" : "inner-page-layout"}`}>
+    <div
+      className={`app-layout ${
+        isDashboard ? "dashboard-layout" : "inner-page-layout"
+      }`}
+    >
       <Sidebar
         activePage={activePage}
         setActivePage={handleNavigation}
@@ -164,7 +182,13 @@ export default function App() {
           />
         )}
 
-        <div className={isDashboard ? "page-content dashboard-page-content" : "page-content"}>
+        <div
+          className={
+            isDashboard
+              ? "page-content dashboard-page-content"
+              : "page-content"
+          }
+        >
           {renderPage()}
         </div>
       </main>

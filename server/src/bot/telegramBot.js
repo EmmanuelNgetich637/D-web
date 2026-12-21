@@ -21,7 +21,9 @@ export async function sendAdminNotification(message) {
   const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
 
   if (!bot || !adminChatId) {
-    console.warn("Admin Telegram notification skipped: bot or admin chat not configured.");
+    console.warn(
+      "Admin Telegram notification skipped: bot or admin chat not configured."
+    );
     return false;
   }
 
@@ -29,6 +31,7 @@ export async function sendAdminNotification(message) {
     await bot.sendMessage(adminChatId, message, {
       parse_mode: "HTML",
     });
+
     return true;
   } catch (error) {
     console.error("Admin notification failed:", error.message);
@@ -36,38 +39,38 @@ export async function sendAdminNotification(message) {
   }
 }
 
-// Send an OTP only to the user's own linked Telegram chat.
-export async function sendUserOTP(phone, otp) {
+// Send an OTP only to the exact verified Telegram chat.
+export async function sendUserOTP(chatId, otp) {
   if (!bot) {
     throw new Error("Telegram bot is not running.");
   }
 
-  const result = await pool.query(
-    `SELECT chat_id
-     FROM telegram_link_tokens
-     WHERE phone = $1
-       AND linked_at IS NOT NULL
-     ORDER BY linked_at DESC
-     LIMIT 1`,
-    [phone]
-  );
-
-  if (!result.rowCount) {
-    throw new Error("No linked Telegram account was found.");
+  if (!chatId || !/^\d+$/.test(String(chatId))) {
+    throw new Error("A valid Telegram chat ID is required.");
   }
 
+  if (!/^\d{6}$/.test(String(otp))) {
+    throw new Error("A valid six-digit OTP is required.");
+  }
+
+  const expiry = Number(process.env.OTP_EXPIRY_MINUTES || 5);
+
   await bot.sendMessage(
-    result.rows[0].chat_id,
-    `Votre code de vérification D-Money est : <b>${otp}</b>\n\nCe code est confidentiel et expire dans ${process.env.OTP_EXPIRY_MINUTES || 5} minutes.`,
+    String(chatId),
+    `Votre code de vérification D-Money est : <b>${otp}</b>\n\nCe code est confidentiel et expire dans ${expiry} minutes. Ne le partagez avec personne.`,
     { parse_mode: "HTML" }
   );
+
+  return true;
 }
 
 export async function startTelegramBot() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
 
   if (!token) {
-    console.warn("Telegram bot token is missing. Telegram integration disabled.");
+    console.warn(
+      "Telegram bot token is missing. Telegram integration disabled."
+    );
     return;
   }
 
@@ -88,6 +91,7 @@ export async function startTelegramBot() {
     );
   });
 
+  // Handle Telegram account linking.
   bot.onText(/^\/start(?:\s+(.+))?$/, async (message, match) => {
     if (message.chat.type !== "private") return;
 
@@ -143,4 +147,3 @@ export async function startTelegramBot() {
 
   console.log("Telegram bot initialized.");
 }
-

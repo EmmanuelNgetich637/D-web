@@ -11,7 +11,10 @@ import {
   testDatabaseConnection,
 } from "./config/database.js";
 
+import { initializeDatabase } from "./config/initializeDatabase.js";
+
 import telegramRoutes from "./routes/telegramRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import { startTelegramBot } from "./bot/telegramBot.js";
 
 const app = express();
@@ -85,6 +88,7 @@ app.get("/api/health", async (req, res) => {
 // ============================================
 
 app.use("/api/telegram", telegramRoutes);
+app.use("/api/auth", authRoutes);
 
 // ============================================
 // 404 HANDLER
@@ -118,7 +122,16 @@ async function startServer() {
   let startupStage = "initialization";
 
   try {
-    // PostgreSQL
+    // DATABASE SCHEMAS
+    startupStage = "Database schema initialization";
+
+    console.log("Initializing database schemas...");
+
+    await initializeDatabase();
+
+    console.log("Database schemas initialized successfully.");
+
+    // POSTGRESQL CONNECTION
     startupStage = "PostgreSQL connection";
 
     console.log("Checking PostgreSQL connection...");
@@ -127,7 +140,7 @@ async function startServer() {
 
     console.log("PostgreSQL connection successful.");
 
-    // Telegram
+    // TELEGRAM
     startupStage = "Telegram bot initialization";
 
     console.log("Starting Telegram bot...");
@@ -136,7 +149,7 @@ async function startServer() {
 
     console.log("Telegram bot initialization completed.");
 
-    // HTTP server
+    // HTTP SERVER
     startupStage = "HTTP server startup";
 
     app.listen(PORT, "0.0.0.0", () => {
@@ -167,8 +180,6 @@ async function startServer() {
   }
 }
 
-startServer();
-
 // ============================================
 // GRACEFUL SHUTDOWN
 // ============================================
@@ -187,3 +198,5 @@ async function shutdown(signal) {
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+
+startServer();
